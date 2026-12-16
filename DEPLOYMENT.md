@@ -16,7 +16,7 @@ npx cf auth login
 Or for headless/CI environments, export a valid Cloudflare API Token (`User API Token` or `Account API Token` with Workers Scripts Write, D1 Write, and Account Settings Read permissions):
 ```bash
 export CLOUDFLARE_API_TOKEN="<your-valid-token>"
-export CLOUDFLARE_ACCOUNT_ID="494c08edcc36144a6d2e8249d06e88ba"
+export CLOUDFLARE_ACCOUNT_ID="e9242bc06808a43b24b984df45e639df"
 ```
 
 ## Step 2: Create & Migrate Cloudflare D1 Database

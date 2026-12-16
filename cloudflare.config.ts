@@ -1,7 +1,7 @@
 import { bindings, defineConfig, defineWorker } from "cf/config";
 
 export default defineConfig({
-  accountId: process.env.CLOUDFLARE_ACCOUNT_ID || "494c08edcc36144a6d2e8249d06e88ba",
+  accountId: process.env.CLOUDFLARE_ACCOUNT_ID || "e9242bc06808a43b24b984df45e639df",
   worker: defineWorker({
     name: "susthojibon",
     entrypoint: "vinext/server/fetch-handler",
@@ -20,7 +20,7 @@ export default defineConfig({
     },
     env: {
       ASSETS: bindings.assets(),
-      DB: bindings.d1({ name: "susthojibon-db" }),
+      DB: bindings.d1({ id: "36f3ed61-b52d-47f0-9b85-db1828d59ac7", name: "susthojibon-db" }),
       APP_TIMEZONE: bindings.text("Asia/Dhaka"),
       DEFAULT_LOCALE: bindings.text("bn"),
       AI_PROVIDER: bindings.text("auto"),

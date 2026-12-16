@@ -11,7 +11,7 @@
     {
       "binding": "DB",
       "database_name": "susthojibon-db",
-      "database_id": "REPLACE_WITH_YOUR_D1_DATABASE_ID"
+      "database_id": "36f3ed61-b52d-47f0-9b85-db1828d59ac7"
     }
   ],
   "vars": {
