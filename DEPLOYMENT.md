@@ -28,9 +28,14 @@ npx cf d1 migrations apply <YOUR_D1_DATABASE_ID>
 *(SusthoJibon also includes an idempotent schema & seed check on startup so initial tables and verified baseline records initialize automatically if empty.)*
 
 ## Step 3: Optional Server-Side Secrets
-```bash
-npx cf workers secret put GEMINI_API_KEY
-npx cf workers secret put CRON_SECRET
+You can add a free-tier AI key or cron secret either in the Cloudflare Dashboard (**Workers & Pages → susthojibon → Settings → Variables and Secrets**) or interactively via `cf` CLI (note `--type secret_text` and the secret variable name as the positional argument):
+```powershell
+npx cf workers secrets update GEMINI_API_KEY --worker susthojibon --type secret_text
+npx cf workers secrets update CRON_SECRET --worker susthojibon --type secret_text
+```
+Or deploy with a gitignored `.env` / `.secrets.json` file:
+```powershell
+npx cf deploy --prebuilt --secrets-file .env
 ```
 
 ## Step 4: Deploy Main App (vinext) & 6:00 AM Asia/Dhaka Cron Worker
