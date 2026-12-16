@@ -62,6 +62,7 @@ export async function POST(req: NextRequest) {
       profileId?: string;
       profile?: ProfileInput;
       save?: boolean;
+      variation?: number;
     };
 
     const db = await getDb();
@@ -108,7 +109,7 @@ export async function POST(req: NextRequest) {
 
     const budget = Number(body.budgetBdt || profile?.daily_budget_bdt || 150);
     const goal: DietGoal = body.goal || profile?.health_goals || "balanced";
-    const plan = generateBangladeshiDietPlan(budget, goal, profile, foods);
+    const plan = generateBangladeshiDietPlan(budget, goal, profile, foods, body.variation);
 
     if (body.save !== false) {
       const planId = `plan-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`;

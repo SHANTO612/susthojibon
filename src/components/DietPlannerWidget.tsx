@@ -36,6 +36,7 @@ export function DietPlannerWidget({
   const [budget, setBudget] = useState<number>(initialPlan.budgetBdt || 150);
   const [goal, setGoal] = useState<DietGoal>(initialPlan.goal || "balanced");
   const [plan, setPlan] = useState<DailyDietPlan>(initialPlan);
+  const [variation, setVariation] = useState<number>(initialPlan.variation);
   const [loading, setLoading] = useState(false);
   const [showProfile, setShowProfile] = useState(false);
   const [profileSavedMsg, setProfileSavedMsg] = useState<string | null>(null);
@@ -87,7 +88,8 @@ export function DietPlannerWidget({
   const generatePlan = async (
     nextBudget = budget,
     nextGoal = goal,
-    nextProfile = showProfile ? profile : undefined
+    nextProfile = showProfile ? profile : undefined,
+    nextVariation = variation
   ) => {
     setLoading(true);
     try {
@@ -99,12 +101,14 @@ export function DietPlannerWidget({
           goal: nextGoal,
           profileId,
           profile: nextProfile,
+          variation: nextVariation,
           save: true,
         }),
       });
       const data = (await res.json()) as { plan?: DailyDietPlan };
       if (data.plan) {
         setPlan(data.plan);
+        setVariation(data.plan.variation);
       }
     } finally {
       setLoading(false);
@@ -216,7 +220,11 @@ export function DietPlannerWidget({
 
             <button
               type="button"
-              onClick={() => generatePlan(budget, goal)}
+              onClick={() => {
+                const nextVar = variation + 1;
+                setVariation(nextVar);
+                generatePlan(budget, goal, showProfile ? profile : undefined, nextVar);
+              }}
               disabled={loading}
               className="inline-flex items-center justify-center gap-2 rounded-xl bg-teal-600 px-5 py-2.5 text-sm font-bold text-white transition hover:bg-teal-700 disabled:opacity-60"
             >
@@ -225,9 +233,15 @@ export function DietPlannerWidget({
               ) : (
                 <Sparkles className="h-4 w-4" />
               )}
-              <span>{locale === "bn" ? "প্ল্যান তৈরি করুন" : "Generate Plan"}</span>
+              <span>{locale === "bn" ? "নতুন মেনু দেখুন" : "Try Another Menu"}</span>
             </button>
           </div>
+        </div>
+
+        <div className="mt-3 text-xs text-slate-500 dark:text-slate-400">
+          {locale === "bn"
+            ? `আজকের তারিখ (Asia/Dhaka): ${plan.dateDhaka} — প্রতিদিন স্বয়ংক্রিয়ভাবে নতুন সাশ্রয়ী মেনু পরিবর্তিত হয়।`
+            : `Today's menu (${plan.dateDhaka} Asia/Dhaka) — rotates automatically each day, or click "Try Another Menu".`}
         </div>
 
         {/* Optional Personal Profile Toggle */}

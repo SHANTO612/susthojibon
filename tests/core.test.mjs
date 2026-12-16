@@ -5,15 +5,22 @@ import { askNutritionAssistant } from "../src/lib/ai-assistant.ts";
 import { getDb } from "../src/lib/db.ts";
 import { ensureSeeded } from "../src/lib/seed.ts";
 
-test("Diet planner generates 5 meals within budget presets ৳100–৳300", () => {
+test("Diet planner generates 5 meals within budget presets ৳100–৳300 across daily variations", () => {
   for (const budget of [100, 150, 200, 250, 300]) {
-    const plan = generateBangladeshiDietPlan(budget, "balanced");
-    assert.equal(plan.meals.length, 5, `Expected 5 meals for budget ${budget}`);
-    assert.ok(plan.totalCalories > 800, "Total calories should be meaningful");
-    assert.ok(plan.totalCostBdt <= budget + 5, `Cost ${plan.totalCostBdt} should stay within budget ${budget}`);
-    const names = plan.meals.flatMap((m) => m.items.map((i) => i.name_en.toLowerCase()));
-    assert.ok(!names.some((n) => n.includes("salmon") || n.includes("avocado")), "No expensive imported foods");
+    for (const v of [0, 1, 2]) {
+      const plan = generateBangladeshiDietPlan(budget, "balanced", undefined, undefined, v);
+      assert.equal(plan.meals.length, 5, `Expected 5 meals for budget ${budget}`);
+      assert.ok(plan.totalCalories > 800, "Total calories should be meaningful");
+      assert.ok(plan.totalCostBdt <= budget + 5, `Cost ${plan.totalCostBdt} should stay within budget ${budget} (variation ${v})`);
+      const names = plan.meals.flatMap((m) => m.items.map((i) => i.name_en.toLowerCase()));
+      assert.ok(!names.some((n) => n.includes("salmon") || n.includes("avocado")), "No expensive imported foods");
+    }
   }
+  const dayA = generateBangladeshiDietPlan(150, "balanced", undefined, undefined, 0);
+  const dayB = generateBangladeshiDietPlan(150, "balanced", undefined, undefined, 1);
+  const itemsA = dayA.meals.flatMap((m) => m.items.map((i) => i.foodId)).join(",");
+  const itemsB = dayB.meals.flatMap((m) => m.items.map((i) => i.foodId)).join(",");
+  assert.notEqual(itemsA, itemsB, "Different days/variations should rotate meals");
 });
 
 test("Diet planner respects vegetarian preference and egg/fish allergies", () => {
