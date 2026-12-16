@@ -2,12 +2,13 @@ import { NextRequest, NextResponse } from "next/server";
 import { getDb } from "@/lib/db";
 import { ensureSeeded } from "@/lib/seed";
 import { runHealthNewsIngestion } from "@/lib/news-aggregator";
+import { getRuntimeEnv } from "@/lib/env";
 
 export const dynamic = "force-dynamic";
 
 export async function POST(req: NextRequest) {
   try {
-    const cronSecret = process.env.CRON_SECRET;
+    const cronSecret = await getRuntimeEnv("CRON_SECRET");
     const authHeader = req.headers.get("x-cron-secret");
     const isSameOrigin = req.headers.get("sec-fetch-site") === "same-origin";
 

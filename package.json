@@ -14,26 +14,39 @@
     "news:ingest": "tsx scripts/run-ingest.ts",
     "test": "tsx --test tests/*.test.mjs",
     "cf:build": "opennextjs-cloudflare build",
-    "cf:deploy": "opennextjs-cloudflare deploy"
+    "cf:deploy": "opennextjs-cloudflare deploy",
+    "dev:vinext": "vite dev --port 3001",
+    "build:vinext": "vite build",
+    "start:vinext": "vite preview",
+    "deploy:vinext": "vinext-cloudflare deploy"
   },
   "dependencies": {
+    "@vinext/cloudflare": "^1.5.1",
     "clsx": "^2.1.1",
     "fast-xml-parser": "^5.0.8",
     "lucide-react": "^0.475.0",
     "next": "^15.3.2",
     "react": "^19.0.0",
     "react-dom": "^19.0.0",
-    "tailwind-merge": "^3.0.2"
+    "react-server-dom-webpack": "^19.3.1",
+    "tailwind-merge": "^3.0.2",
+    "vinext": "^1.4.9"
   },
   "devDependencies": {
+    "@cloudflare/vite-plugin": "^2.0.3",
     "@opennextjs/cloudflare": "^1.0.0",
     "@tailwindcss/postcss": "^4.0.0",
     "@types/node": "^22.13.10",
     "@types/react": "^19.0.10",
     "@types/react-dom": "^19.0.4",
+    "@vitejs/plugin-react": "^6.3.1",
+    "@vitejs/plugin-rsc": "^0.5.41",
+    "cf": "^1.1.0",
     "tailwindcss": "^4.0.0",
     "tsx": "^4.19.3",
     "typescript": "^5.8.2",
+    "vite": "^8.4.4",
     "wrangler": "^4.10.0"
-  }
+  },
+  "type": "module"
 }

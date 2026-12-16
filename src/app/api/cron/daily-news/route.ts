@@ -2,11 +2,12 @@ import { NextRequest, NextResponse } from "next/server";
 import { getDb } from "@/lib/db";
 import { ensureSeeded } from "@/lib/seed";
 import { runHealthNewsIngestion } from "@/lib/news-aggregator";
+import { getRuntimeEnv } from "@/lib/env";
 
 export const dynamic = "force-dynamic";
 
 async function handleCron(req: NextRequest) {
-  const cronSecret = process.env.CRON_SECRET;
+  const cronSecret = await getRuntimeEnv("CRON_SECRET");
   const provided =
     req.headers.get("x-cron-secret") ||
     req.headers.get("authorization")?.replace(/^Bearer\s+/i, "") ||

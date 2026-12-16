@@ -29,8 +29,8 @@ export function AiAssistantWidget({ compact = false }: { compact?: boolean }) {
   useEffect(() => {
     if (!sessionId || compact) return;
     fetch(`/api/assistant?sessionId=${encodeURIComponent(sessionId)}`)
-      .then((r) => r.json())
-      .then((data: { messages?: ChatMsg[] }) => {
+      .then((r) => r.json() as Promise<{ messages?: ChatMsg[] }>)
+      .then((data) => {
         if (Array.isArray(data.messages) && data.messages.length > 0) {
           setMessages(data.messages);
         }

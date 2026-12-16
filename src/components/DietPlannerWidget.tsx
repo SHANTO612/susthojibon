@@ -56,8 +56,8 @@ export function DietPlannerWidget({
   useEffect(() => {
     if (!profileId || compact) return;
     fetch(`/api/profile?profileId=${encodeURIComponent(profileId)}`)
-      .then((r) => r.json())
-      .then((data: { profile?: Record<string, unknown> | null }) => {
+      .then((r) => r.json() as Promise<{ profile?: Record<string, unknown> | null }>)
+      .then((data) => {
         if (data.profile) {
           const p = data.profile;
           setProfile({

@@ -1,6 +1,7 @@
 import { XMLParser } from "fast-xml-parser";
 import type { UnifiedDb } from "./db";
 import type { NewsArticleRecord } from "./data/seed-news";
+import { getRuntimeEnv } from "./env";
 
 export interface NewsSourceConfig {
   id: string;
@@ -137,9 +138,9 @@ async function generateBengaliSummary(
   category: NewsArticleRecord["category"],
   contentType: NewsArticleRecord["content_type"]
 ): Promise<{ titleBn: string; summaryBn: string }> {
-  const geminiKey = process.env.GEMINI_API_KEY;
-  const groqKey = process.env.GROQ_API_KEY;
-  const mode = process.env.AI_PROVIDER || "auto";
+  const geminiKey = await getRuntimeEnv("GEMINI_API_KEY");
+  const groqKey = await getRuntimeEnv("GROQ_API_KEY");
+  const mode = (await getRuntimeEnv("AI_PROVIDER")) || "auto";
 
   const prompt = `Translate and summarize this verified medical/health news accurately into simple, clear Bengali for middle-class readers in Bangladesh.
 NEVER add facts, cures, or claims not present in the source text.
@@ -151,7 +152,7 @@ Summary: ${summaryEn.slice(0, 800)}`;
 
   if ((mode === "auto" || mode === "gemini") && geminiKey) {
     try {
-      const model = process.env.GEMINI_MODEL || "gemini-2.0-flash";
+      const model = (await getRuntimeEnv("GEMINI_MODEL")) || "gemini-2.0-flash";
       const res = await fetch(
         `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${geminiKey}`,
         {
@@ -183,7 +184,7 @@ Summary: ${summaryEn.slice(0, 800)}`;
 
   if ((mode === "auto" || mode === "groq") && groqKey) {
     try {
-      const model = process.env.GROQ_MODEL || "llama-3.1-8b-instant";
+      const model = (await getRuntimeEnv("GROQ_MODEL")) || "llama-3.1-8b-instant";
       const res = await fetch("https://api.groq.com/openai/v1/chat/completions", {
         method: "POST",
         headers: {

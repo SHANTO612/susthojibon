@@ -13,8 +13,8 @@ export function HeartChecklistClient() {
   useEffect(() => {
     if (!sessionId) return;
     fetch(`/api/checklist?sessionId=${encodeURIComponent(sessionId)}`)
-      .then((r) => r.json())
-      .then((data: { completedIds?: string[]; dateDhaka?: string }) => {
+      .then((r) => r.json() as Promise<{ completedIds?: string[]; dateDhaka?: string }>)
+      .then((data) => {
         if (Array.isArray(data.completedIds)) setCompleted(data.completedIds);
         if (data.dateDhaka) setDateDhaka(data.dateDhaka);
       })

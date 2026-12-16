@@ -32,8 +32,11 @@ npm run dev
 Visit `http://localhost:3000`.
 
 ### Scripts
-- `npm run dev` — Start local Next.js dev server (uses local Node.js `node:sqlite` at `./data/susthojibon.db`)
-- `npm run typecheck` — TypeScript check
+- `npm run dev:vinext` — Start Vite + Cloudflare `workerd` dev server (`http://localhost:3001`)
+- `npm run build:vinext` — Build production Cloudflare Workers bundle (`vite build`)
+- `npm run start:vinext` — Preview built Worker locally in `workerd`
+- `npm run deploy:vinext` — Deploy to Cloudflare Workers (`vinext-cloudflare deploy`)
+- `npm run dev` — Start standard local Next.js dev server (`http://localhost:3000`)
+- `npm run typecheck` — TypeScript check (with `.cloudflare/types`)
 - `npm test` — Run unit & integration tests
-- `npm run build` — Production Next.js build
 - `npm run news:ingest` — Run live RSS/PubMed health news ingestion locally

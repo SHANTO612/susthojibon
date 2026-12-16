@@ -1,6 +1,3 @@
-import fs from "node:fs";
-import path from "node:path";
-
 export interface DbRunResult {
   success: boolean;
   changes?: number;
@@ -54,7 +51,12 @@ let localInitialized = false;
 async function getLocalSqliteDb(): Promise<UnifiedDb> {
   if (localDbInstance) return localDbInstance;
 
-  const sqliteMod = await import(/* webpackIgnore: true */ "node:sqlite");
+  const [fsMod, pathMod, sqliteMod] = await Promise.all([
+    import(/* webpackIgnore: true */ "node:fs"),
+    import(/* webpackIgnore: true */ "node:path"),
+    import(/* webpackIgnore: true */ "node:sqlite"),
+  ]);
+
   const DatabaseSync = sqliteMod.DatabaseSync as new (p: string) => {
     exec(sql: string): void;
     prepare(sql: string): {
@@ -64,10 +66,11 @@ async function getLocalSqliteDb(): Promise<UnifiedDb> {
     };
   };
 
-  const dbPath = process.env.LOCAL_DB_PATH || path.join(process.cwd(), "data", "susthojibon.db");
-  const dir = path.dirname(dbPath);
-  if (!fs.existsSync(dir)) {
-    fs.mkdirSync(dir, { recursive: true });
+  const dbPath =
+    process.env.LOCAL_DB_PATH || pathMod.join(process.cwd(), "data", "susthojibon.db");
+  const dir = pathMod.dirname(dbPath);
+  if (!fsMod.existsSync(dir)) {
+    fsMod.mkdirSync(dir, { recursive: true });
   }
 
   const rawDb = new DatabaseSync(dbPath);
@@ -96,9 +99,9 @@ async function getLocalSqliteDb(): Promise<UnifiedDb> {
   };
 
   if (!localInitialized) {
-    const migrationPath = path.join(process.cwd(), "migrations", "0001_init.sql");
-    if (fs.existsSync(migrationPath)) {
-      const migrationSql = fs.readFileSync(migrationPath, "utf8");
+    const migrationPath = pathMod.join(process.cwd(), "migrations", "0001_init.sql");
+    if (fsMod.existsSync(migrationPath)) {
+      const migrationSql = fsMod.readFileSync(migrationPath, "utf8");
       rawDb.exec(migrationSql);
     }
     localInitialized = true;
@@ -110,14 +113,13 @@ async function getLocalSqliteDb(): Promise<UnifiedDb> {
 
 export async function getDb(): Promise<UnifiedDb> {
   try {
-    const cfMod = await import("@opennextjs/cloudflare");
-    const ctx = await cfMod.getCloudflareContext({ async: true });
-    const env = ctx?.env as Record<string, unknown> | undefined;
+    const cfMod = await import("cloudflare:workers");
+    const env = cfMod.env as Record<string, unknown> | undefined;
     if (env && env.DB) {
       return wrapD1(env.DB as D1DatabaseLike);
     }
   } catch {
-    // Not inside Cloudflare Workers context; fall back to local Node.js SQLite
+    // Running outside Cloudflare Workers context; fall back to local Node.js SQLite
   }
 
   return getLocalSqliteDb();

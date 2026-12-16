@@ -1,3 +1,5 @@
+import { getRuntimeEnv } from "./env";
+
 export interface AssistantResponse {
   reply: string;
   provider: "gemini" | "groq" | "verified-fallback";
@@ -141,9 +143,9 @@ export async function askNutritionAssistant(
   const cleanQuestion = question.trim().slice(0, 1000);
   const lang = preferredLang ?? detectLanguage(cleanQuestion);
 
-  const geminiKey = process.env.GEMINI_API_KEY;
-  const groqKey = process.env.GROQ_API_KEY;
-  const mode = process.env.AI_PROVIDER || "auto";
+  const geminiKey = await getRuntimeEnv("GEMINI_API_KEY");
+  const groqKey = await getRuntimeEnv("GROQ_API_KEY");
+  const mode = (await getRuntimeEnv("AI_PROVIDER")) || "auto";
 
   const recentHistory = history
     .slice(-4)
@@ -162,7 +164,7 @@ Include 1-2 short trustworthy references (e.g., WHO, NHLBI DASH, CDC, NHS, or IN
 
   if ((mode === "auto" || mode === "gemini") && geminiKey) {
     try {
-      const model = process.env.GEMINI_MODEL || "gemini-2.0-flash";
+      const model = (await getRuntimeEnv("GEMINI_MODEL")) || "gemini-2.0-flash";
       const res = await fetch(
         `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${geminiKey}`,
         {
@@ -199,7 +201,7 @@ Include 1-2 short trustworthy references (e.g., WHO, NHLBI DASH, CDC, NHS, or IN
 
   if ((mode === "auto" || mode === "groq") && groqKey) {
     try {
-      const model = process.env.GROQ_MODEL || "llama-3.1-8b-instant";
+      const model = (await getRuntimeEnv("GROQ_MODEL")) || "llama-3.1-8b-instant";
       const res = await fetch("https://api.groq.com/openai/v1/chat/completions", {
         method: "POST",
         headers: {

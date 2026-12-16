@@ -1,55 +1,45 @@
-# Free-Tier Deployment Guide (Cloudflare + GitHub)
+# Free-Tier Deployment Guide (vinext + Cloudflare Workers + D1 + GitHub)
 
-SusthoJibon is engineered to run **100% on free-tier hosting** without purchasing a paid domain or paid database.
+SusthoJibon is built on **vinext** (`@vinext/cloudflare` + `@cloudflare/vite-plugin` + `cf`) to run **100% on Cloudflare's Free Tier** without purchasing a domain or paid database.
 
-## Free-Tier Service Limits to Know
-- **Cloudflare Workers & Pages (Free Tier)**: 100,000 requests/day, unlimited static asset requests, free `*.workers.dev` / `*.pages.dev` public URL, free Cron Triggers.
-- **Cloudflare D1 (Free Tier)**: 5 GB storage, 5 million row reads/day, 100,000 row writes/day.
-- **AI API (Optional Free Tier)**:
-  - Google Gemini Free Tier (`GEMINI_API_KEY` via Google AI Studio) or Groq Free Tier (`GROQ_API_KEY`). Both have free-tier RPM/daily quotas; if exceeded or unset, SusthoJibon automatically uses its built-in verified nutrition fallback without breaking the site.
-- **GitHub**: Free public/private repository hosting.
+## Free-Tier Service Limits
+- **Cloudflare Workers (Free Tier)**: 100,000 requests/day, unlimited static asset requests, free `*.workers.dev` URL, free Cron Triggers. Bundle size is ~425 KiB gzipped (well within the 3 MiB Free Tier Worker limit).
+- **Cloudflare D1 (Free Tier)**: 5 GB storage, 5M row reads/day, 100k row writes/day.
+- **Optional AI API (Free Tier)**: Google Gemini Free Tier (`GEMINI_API_KEY`) or Groq Free Tier (`GROQ_API_KEY`). If unset or quota-limited, SusthoJibon automatically uses its built-in evidence-based fallback engine.
 
-## Step 1: Push Source Code to GitHub
+## Step 1: Authenticate with Cloudflare
+Log in interactively (opens browser):
 ```bash
-git init
-git add .
-git commit -m "Initial commit: SusthoJibon health & nutrition platform"
-git branch -M main
-git remote add origin https://github.com/<YOUR_USERNAME>/susthojibon.git
-git push -u origin main
+npx cf auth login
+```
+Or for headless/CI environments, export a valid Cloudflare API Token (`User API Token` or `Account API Token` with Workers Scripts Write, D1 Write, and Account Settings Read permissions):
+```bash
+export CLOUDFLARE_API_TOKEN="<your-valid-token>"
+export CLOUDFLARE_ACCOUNT_ID="494c08edcc36144a6d2e8249d06e88ba"
 ```
 
 ## Step 2: Create & Migrate Cloudflare D1 Database
 ```bash
-npx wrangler login
-npx wrangler d1 create susthojibon-db
+npx cf d1 create --name susthojibon-db
+npx cf d1 migrations apply susthojibon-db --remote
 ```
-Copy the `database_id` printed by Wrangler into both:
-- `wrangler.jsonc`
-- `worker-cron/wrangler.jsonc`
+*(SusthoJibon also includes an idempotent schema & seed check on startup so initial tables and verified baseline records initialize automatically if empty.)*
 
-Apply schema migrations remotely:
+## Step 3: Optional Server-Side Secrets
 ```bash
-npx wrangler d1 migrations apply susthojibon-db --remote
-```
-
-## Step 3: Configure Secrets (Server-Side Only)
-```bash
-npx wrangler secret put GEMINI_API_KEY
-npx wrangler secret put CRON_SECRET
-```
-*(Or set `GROQ_API_KEY` instead of/alongside `GEMINI_API_KEY`.)*
-
-## Step 4: Deploy Web App to Cloudflare
-```bash
-npm run cf:build
-npm run cf:deploy
+npx cf workers secret put GEMINI_API_KEY
+npx cf workers secret put CRON_SECRET
 ```
 
-## Step 5: Deploy 6:00 AM Asia/Dhaka Daily News Cron Worker
+## Step 4: Deploy Main App (vinext) & 6:00 AM Asia/Dhaka Cron Worker
 ```bash
+npm run deploy:vinext
 cd worker-cron
-npx wrangler secret put GEMINI_API_KEY
 npx wrangler deploy
 ```
-This schedules `0 0 * * *` UTC (**06:00 AM Asia/Dhaka**) daily automatic ingestion into `susthojibon-db`.
+
+## Step 5: Push to GitHub
+```bash
+git remote add origin https://github.com/<YOUR_USERNAME>/susthojibon.git
+git push -u origin main
+```
