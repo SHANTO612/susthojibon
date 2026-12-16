@@ -20,20 +20,6 @@ export const HEALTH_NEWS_SOURCES: NewsSourceConfig[] = [
     defaultType: "public_health_update",
   },
   {
-    id: "nih-news",
-    name: "National Institutes of Health (NIH)",
-    url: "https://www.nih.gov/news-events/news-releases/feed.xml",
-    kind: "rss",
-    defaultType: "research_finding",
-  },
-  {
-    id: "harvard-health",
-    name: "Harvard Health Publishing",
-    url: "https://www.health.harvard.edu/blog/feed",
-    kind: "rss",
-    defaultType: "medical_recommendation",
-  },
-  {
     id: "cdc-news",
     name: "Centers for Disease Control and Prevention (CDC)",
     url: "https://tools.cdc.gov/api/v2/resources/media/132608.rss",
@@ -41,9 +27,23 @@ export const HEALTH_NEWS_SOURCES: NewsSourceConfig[] = [
     defaultType: "public_health_update",
   },
   {
-    id: "mnt-news",
-    name: "Medical News Today",
-    url: "https://www.medicalnewstoday.com/rss",
+    id: "sciencedaily-nutrition",
+    name: "ScienceDaily Nutrition Research",
+    url: "https://www.sciencedaily.com/rss/health_medicine/nutrition.xml",
+    kind: "rss",
+    defaultType: "research_finding",
+  },
+  {
+    id: "sciencedaily-heart",
+    name: "ScienceDaily Heart Disease Research",
+    url: "https://www.sciencedaily.com/rss/health_medicine/heart_disease.xml",
+    kind: "rss",
+    defaultType: "research_finding",
+  },
+  {
+    id: "sciencedaily-health",
+    name: "ScienceDaily Health & Medicine",
+    url: "https://www.sciencedaily.com/rss/health_medicine.xml",
     kind: "rss",
     defaultType: "research_finding",
   },
@@ -347,68 +347,75 @@ export async function runHealthNewsIngestion(
   db: UnifiedDb,
   triggerType: "cron" | "manual" = "manual"
 ): Promise<IngestSummary> {
-  let sourcesChecked = 0;
+  const sourcesChecked = HEALTH_NEWS_SOURCES.length;
   let articlesAdded = 0;
   let articlesSkipped = 0;
   const errors: string[] = [];
   const fetchedAt = new Date().toISOString();
 
-  for (const source of HEALTH_NEWS_SOURCES) {
-    sourcesChecked++;
-    try {
+  const settled = await Promise.allSettled(
+    HEALTH_NEWS_SOURCES.map(async (source) => {
       const rawItems =
         source.kind === "pubmed"
           ? await fetchPubMedItems(source.url)
           : await fetchRssFeed(source.url);
+      return { source, rawItems };
+    })
+  );
 
-      for (const item of rawItems) {
-        const dedupHash = makeDedupHash(item.title, item.url);
-        const existing = await db.first<{ id: string }>(
-          "SELECT id FROM news_articles WHERE source_url = ? OR dedup_hash = ?",
-          [item.url, dedupHash]
-        );
-        if (existing) {
-          articlesSkipped++;
-          continue;
-        }
+  for (let i = 0; i < settled.length; i++) {
+    const res = settled[i];
+    const source = HEALTH_NEWS_SOURCES[i];
+    if (res.status === "rejected") {
+      errors.push(`${source.name}: ${res.reason instanceof Error ? res.reason.message : "Fetch failed"}`);
+      continue;
+    }
 
-        const category = classifyCategory(item.title, item.summary);
-        const contentType = classifyContentType(item.title, item.summary, source.defaultType);
-        const { titleBn, summaryBn } = await generateBengaliSummary(
-          item.title,
-          item.summary,
-          source.name,
-          category,
-          contentType
-        );
-
-        const id = `news-${dedupHash}-${Date.now().toString(36)}`;
-        await db.run(
-          `INSERT OR IGNORE INTO news_articles (
-            id, title, title_bn, summary_en, summary_bn, source_name, source_url,
-            category, content_type, is_ai_summary, is_featured, published_at, fetched_at, dedup_hash
-          ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
-          [
-            id,
-            item.title,
-            titleBn,
-            item.summary.slice(0, 600),
-            summaryBn,
-            source.name,
-            item.url,
-            category,
-            contentType,
-            1,
-            articlesAdded === 0 ? 1 : 0,
-            item.publishedAt,
-            fetchedAt,
-            dedupHash,
-          ]
-        );
-        articlesAdded++;
+    for (const item of res.value.rawItems) {
+      const dedupHash = makeDedupHash(item.title, item.url);
+      const existing = await db.first<{ id: string }>(
+        "SELECT id FROM news_articles WHERE source_url = ? OR dedup_hash = ?",
+        [item.url, dedupHash]
+      );
+      if (existing) {
+        articlesSkipped++;
+        continue;
       }
-    } catch (err) {
-      errors.push(`${source.name}: ${err instanceof Error ? err.message : "Fetch failed"}`);
+
+      const category = classifyCategory(item.title, item.summary);
+      const contentType = classifyContentType(item.title, item.summary, source.defaultType);
+      const { titleBn, summaryBn } = await generateBengaliSummary(
+        item.title,
+        item.summary,
+        source.name,
+        category,
+        contentType
+      );
+
+      const id = `news-${dedupHash}-${Date.now().toString(36)}`;
+      await db.run(
+        `INSERT OR IGNORE INTO news_articles (
+          id, title, title_bn, summary_en, summary_bn, source_name, source_url,
+          category, content_type, is_ai_summary, is_featured, published_at, fetched_at, dedup_hash
+        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+        [
+          id,
+          item.title,
+          titleBn,
+          item.summary.slice(0, 600),
+          summaryBn,
+          source.name,
+          item.url,
+          category,
+          contentType,
+          1,
+          articlesAdded === 0 ? 1 : 0,
+          item.publishedAt,
+          fetchedAt,
+          dedupHash,
+        ]
+      );
+      articlesAdded++;
     }
   }
 

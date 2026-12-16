@@ -1,10 +1,10 @@
-import { bindings, defineConfig, defineWorker } from "cf/config";
+import { bindings, defineConfig, defineWorker, triggers } from "cf/config";
 
 export default defineConfig({
   accountId: process.env.CLOUDFLARE_ACCOUNT_ID || "e9242bc06808a43b24b984df45e639df",
   worker: defineWorker({
     name: "susthojibon",
-    entrypoint: "vinext/server/fetch-handler",
+    entrypoint: "./worker/index.ts",
     compatibilityDate: "2026-12-16",
     compatibilityFlags: ["nodejs_compat"],
     observability: {
@@ -13,6 +13,7 @@ export default defineConfig({
         enabled: true,
       },
     },
+    triggers: [triggers.scheduled({ schedule: "0 0 * * *" })],
     assets: {
       htmlHandling: "none",
       notFoundHandling: "none",
