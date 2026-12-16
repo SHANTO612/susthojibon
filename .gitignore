@@ -4,7 +4,7 @@ node_modules/
 .wrangler/
 out/
 dist/
-data/
+/data/
 *.db
 *.db-shm
 *.db-wal
