@@ -211,21 +211,45 @@ export function generateBangladeshiDietPlan(
   if (effectiveGoal === "cholesterol_control" && budget >= 150) {
     breakfastItems.push(
       toPlannedItem(
-        pickAllowed(rotateIds(["food-oats", "food-roti-wholewheat", "food-chira"], variation), "food-roti-wholewheat")
+        pickAllowed(
+          rotateIds(["food-oats", "food-roti-wholewheat", "food-chhatu", "food-chira"], variation),
+          "food-roti-wholewheat"
+        )
+      )
+    );
+  } else if (isVeryLowBudget) {
+    breakfastItems.push(
+      toPlannedItem(
+        pickAllowed(rotateIds(["food-roti-wholewheat", "food-chira", "food-chhatu"], variation), "food-roti-wholewheat")
       )
     );
   } else {
     breakfastItems.push(
-      toPlannedItem(pickAllowed(rotateIds(["food-roti-wholewheat", "food-chira"], variation), "food-roti-wholewheat"))
+      toPlannedItem(
+        pickAllowed(
+          rotateIds(["food-roti-wholewheat", "food-chira", "food-khichuri-veg", "food-chhatu"], variation),
+          "food-roti-wholewheat"
+        )
+      )
     );
   }
   breakfastItems.push(
     toPlannedItem(
-      pickAllowed(rotateIds(["food-egg-boiled", "food-chola-boiled"], variation), "food-masoor-dal")
+      pickAllowed(
+        effectiveGoal === "cholesterol_control" && budget >= 200
+          ? rotateIds(["food-egg-white", "food-chola-boiled", "food-masoor-dal"], variation)
+          : rotateIds(["food-egg-boiled", "food-chola-boiled"], variation),
+        "food-masoor-dal"
+      )
     )
   );
   breakfastItems.push(
-    toPlannedItem(pickAllowed(rotateIds(["food-veg-papaya", "food-veg-lau"], variation), "food-veg-papaya"))
+    toPlannedItem(
+      pickAllowed(
+        rotateIds(["food-veg-papaya", "food-veg-lau", "food-veg-jhinge", "food-veg-chichinga"], variation),
+        "food-veg-papaya"
+      )
+    )
   );
 
   // 2. Mid-morning snack
@@ -234,17 +258,36 @@ export function generateBangladeshiDietPlan(
     toPlannedItem(
       pickAllowed(
         isVeryLowBudget
-          ? rotateIds(["food-fruit-banana", "food-fruit-amla"], variation)
+          ? rotateIds(["food-fruit-banana", "food-fruit-amla", "food-fruit-boroi", "food-fruit-tormuj"], variation)
           : effectiveGoal === "diabetes_friendly"
-          ? rotateIds(["food-fruit-guava", "food-fruit-amla", "food-veg-cucumber"], variation)
-          : rotateIds(["food-fruit-guava", "food-fruit-banana", "food-fruit-papaya"], variation),
+          ? rotateIds(
+              ["food-fruit-guava", "food-fruit-amla", "food-fruit-jam", "food-fruit-boroi", "food-veg-cucumber"],
+              variation
+            )
+          : rotateIds(
+              [
+                "food-fruit-guava",
+                "food-fruit-banana",
+                "food-fruit-papaya",
+                "food-fruit-boroi",
+                "food-fruit-tormuj",
+                "food-fruit-orange",
+                "food-fruit-jam",
+              ],
+              variation
+            ),
         "food-fruit-guava"
       )
     )
   );
   if (budget >= 180) {
     midMorningItems.push(
-      toPlannedItem(pickAllowed(rotateIds(["food-nuts-peanut", "food-chola-boiled"], variation), "food-chola-boiled"))
+      toPlannedItem(
+        pickAllowed(
+          rotateIds(["food-nuts-peanut", "food-seeds-flax-sesame", "food-chola-boiled"], variation),
+          "food-chola-boiled"
+        )
+      )
     );
   }
 
@@ -255,11 +298,18 @@ export function generateBangladeshiDietPlan(
 
   if (isVeryLowBudget) {
     lunchItems.push(
-      toPlannedItem(pickAllowed(rotateIds(["food-masoor-dal", "food-moong-dal"], variation), "food-masoor-dal"), 1.3)
+      toPlannedItem(
+        pickAllowed(rotateIds(["food-masoor-dal", "food-moong-dal", "food-motor-dal"], variation), "food-masoor-dal")
+      )
     );
   } else {
     lunchItems.push(
-      toPlannedItem(pickAllowed(rotateIds(["food-masoor-dal", "food-moong-dal"], variation), "food-masoor-dal"))
+      toPlannedItem(
+        pickAllowed(
+          rotateIds(["food-masoor-dal", "food-moong-dal", "food-chana-dal", "food-mashkalai-dal"], variation),
+          "food-masoor-dal"
+        )
+      )
     );
   }
 
@@ -267,7 +317,10 @@ export function generateBangladeshiDietPlan(
     lunchItems.push(
       toPlannedItem(
         pickAllowed(
-          rotateIds(["food-fish-rui", "food-fish-small", "food-fish-katla"], variation),
+          rotateIds(
+            ["food-fish-rui", "food-fish-small", "food-fish-katla", "food-fish-mrigel", "food-fish-shing", "food-fish-koi"],
+            variation
+          ),
           "food-chola-boiled"
         )
       )
@@ -275,7 +328,10 @@ export function generateBangladeshiDietPlan(
   } else if (!isVeryLowBudget) {
     lunchItems.push(
       toPlannedItem(
-        pickAllowed(rotateIds(["food-fish-tilapia", "food-fish-small"], variation), "food-chola-boiled")
+        pickAllowed(
+          rotateIds(["food-fish-tilapia", "food-fish-small", "food-fish-puti", "food-fish-taki"], variation),
+          "food-chola-boiled"
+        )
       )
     );
   }
@@ -284,16 +340,46 @@ export function generateBangladeshiDietPlan(
     toPlannedItem(
       pickAllowed(
         isVeryLowBudget
-          ? rotateIds(["food-shak-kolmi", "food-shak-lal"], variation)
+          ? rotateIds(
+              ["food-shak-kolmi", "food-shak-lal", "food-shak-pat", "food-shak-data", "food-shak-kochu", "food-shak-mula"],
+              variation
+            )
           : effectiveGoal === "heart_bp" || effectiveGoal === "cholesterol_control"
-          ? rotateIds(["food-shak-palong", "food-shak-lal", "food-veg-dherosh"], variation)
-          : rotateIds(["food-shak-lal", "food-shak-kolmi", "food-veg-patal"], variation),
+          ? rotateIds(
+              [
+                "food-shak-palong",
+                "food-shak-lal",
+                "food-shak-pui",
+                "food-shak-pat",
+                "food-shak-kochu",
+                "food-shak-sojne",
+                "food-shak-helencha",
+              ],
+              variation
+            )
+          : rotateIds(
+              [
+                "food-shak-lal",
+                "food-shak-kolmi",
+                "food-shak-palong",
+                "food-shak-pui",
+                "food-shak-pat",
+                "food-shak-data",
+                "food-shak-lau",
+                "food-shak-kumra",
+                "food-shak-helencha",
+                "food-shak-mula",
+              ],
+              variation
+            ),
         "food-shak-lal"
       )
     )
   );
   lunchItems.push(
-    toPlannedItem(pickAllowed(rotateIds(["food-veg-cucumber", "food-veg-tomato"], variation), "food-veg-cucumber"))
+    toPlannedItem(
+      pickAllowed(rotateIds(["food-veg-cucumber", "food-veg-tomato", "food-veg-gajor"], variation), "food-veg-cucumber")
+    )
   );
 
   // 4. Evening Snack
@@ -301,21 +387,35 @@ export function generateBangladeshiDietPlan(
   if (isVeryLowBudget) {
     eveningItems.push(toPlannedItem(pickAllowed(["food-muri"], "food-muri")));
     eveningItems.push(
-      toPlannedItem(pickAllowed(rotateIds(["food-veg-cucumber", "food-veg-tomato"], variation), "food-veg-cucumber"))
+      toPlannedItem(
+        pickAllowed(rotateIds(["food-veg-cucumber", "food-veg-tomato", "food-veg-gajor"], variation), "food-veg-cucumber")
+      )
     );
   } else if (budget >= 200) {
     eveningItems.push(
       toPlannedItem(
-        pickAllowed(rotateIds(["food-chola-boiled", "food-tok-doi", "food-muri"], variation), "food-muri")
+        pickAllowed(
+          rotateIds(["food-chola-boiled", "food-tok-doi", "food-bhutta-boiled", "food-muri"], variation),
+          "food-muri"
+        )
       )
     );
     eveningItems.push(
-      toPlannedItem(pickAllowed(rotateIds(["food-veg-tomato", "food-veg-cucumber"], variation), "food-veg-cucumber"))
+      toPlannedItem(
+        pickAllowed(rotateIds(["food-veg-tomato", "food-veg-cucumber", "food-fiber-isabgol"], variation), "food-veg-cucumber")
+      )
     );
   } else {
-    eveningItems.push(toPlannedItem(pickAllowed(rotateIds(["food-muri", "food-chola-boiled"], variation), "food-muri")));
     eveningItems.push(
-      toPlannedItem(pickAllowed(rotateIds(["food-nuts-peanut", "food-veg-cucumber"], variation), "food-veg-cucumber"))
+      toPlannedItem(pickAllowed(rotateIds(["food-muri", "food-chola-boiled", "food-bhutta-boiled"], variation), "food-muri"))
+    );
+    eveningItems.push(
+      toPlannedItem(
+        pickAllowed(
+          rotateIds(["food-nuts-peanut", "food-seeds-flax-sesame", "food-veg-cucumber"], variation),
+          "food-veg-cucumber"
+        )
+      )
     );
   }
 
@@ -330,8 +430,28 @@ export function generateBangladeshiDietPlan(
     toPlannedItem(
       pickAllowed(
         isVeryLowBudget
-          ? rotateIds(["food-veg-lau", "food-veg-papaya", "food-veg-kumra"], variation + 1)
-          : rotateIds(["food-veg-dherosh", "food-veg-lau", "food-veg-begun", "food-veg-kumra"], variation + 1),
+          ? rotateIds(
+              ["food-veg-lau", "food-veg-papaya", "food-veg-kumra", "food-veg-badhakopi", "food-veg-chichinga"],
+              variation + 1
+            )
+          : rotateIds(
+              [
+                "food-veg-dherosh",
+                "food-veg-lau",
+                "food-veg-begun",
+                "food-veg-kumra",
+                "food-veg-patal",
+                "food-veg-jhinge",
+                "food-veg-shim",
+                "food-veg-borboti",
+                "food-veg-fulkopi",
+                "food-veg-badhakopi",
+                "food-veg-korola",
+                "food-veg-kachkola",
+                "food-veg-sojne-data",
+              ],
+              variation + 1
+            ),
         "food-veg-lau"
       )
     )
@@ -340,26 +460,44 @@ export function generateBangladeshiDietPlan(
   if (budget >= 200) {
     dinnerItems.push(
       toPlannedItem(
-        pickAllowed(rotateIds(["food-chicken-lean", "food-fish-tilapia", "food-moong-dal"], variation), "food-moong-dal")
+        pickAllowed(
+          rotateIds(
+            ["food-chicken-lean", "food-fish-tilapia", "food-fish-taki", "food-chhana-homemade", "food-moong-dal"],
+            variation
+          ),
+          "food-moong-dal"
+        )
       )
     );
   } else {
     dinnerItems.push(
-      toPlannedItem(pickAllowed(rotateIds(["food-masoor-dal", "food-moong-dal"], variation + 1), "food-masoor-dal"))
+      toPlannedItem(
+        pickAllowed(
+          rotateIds(["food-masoor-dal", "food-moong-dal", "food-chana-dal", "food-mashkalai-dal"], variation + 1),
+          "food-masoor-dal"
+        )
+      )
     );
   }
 
   if (isPremiumBudget) {
     dinnerItems.push(
       toPlannedItem(
-        pickAllowed(rotateIds(["food-tok-doi", "food-milk-lowfat", "food-fruit-papaya"], variation), "food-fruit-papaya")
+        pickAllowed(
+          rotateIds(["food-tok-doi", "food-milk-lowfat", "food-fruit-papaya", "food-fiber-isabgol"], variation),
+          "food-fruit-papaya"
+        )
       )
     );
     dinnerItems.push(
-      toPlannedItem(pickAllowed(rotateIds(["food-fruit-papaya", "food-fruit-guava"], variation), "food-fruit-guava"))
+      toPlannedItem(
+        pickAllowed(rotateIds(["food-fruit-papaya", "food-fruit-guava", "food-fruit-orange"], variation), "food-fruit-guava")
+      )
     );
   } else if (budget >= 160) {
-    dinnerItems.push(toPlannedItem(pickAllowed(["food-oil-mustard"], "food-oil-mustard"), 2));
+    dinnerItems.push(
+      toPlannedItem(pickAllowed(rotateIds(["food-oil-mustard", "food-oil-ricebran"], variation), "food-oil-mustard"), 2)
+    );
   }
 
   const slotMeta: Array<{

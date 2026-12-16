@@ -126,7 +126,7 @@ export async function ensureSeeded(providedDb?: UnifiedDb): Promise<void> {
     foodCountRow = await db.first<{ count: number }>("SELECT COUNT(*) as count FROM foods");
   }
 
-  if (!foodCountRow || foodCountRow.count === 0) {
+  if (!foodCountRow || foodCountRow.count < BANGLADESHI_FOODS.length) {
     for (const f of BANGLADESHI_FOODS) {
       await db.run(
         `INSERT OR IGNORE INTO foods (

@@ -7,7 +7,7 @@ import { ensureSeeded } from "../src/lib/seed.ts";
 
 test("Diet planner generates 5 meals within budget presets ৳100–৳300 across daily variations", () => {
   for (const budget of [100, 150, 200, 250, 300]) {
-    for (const v of [0, 1, 2]) {
+    for (const v of [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11]) {
       const plan = generateBangladeshiDietPlan(budget, "balanced", undefined, undefined, v);
       assert.equal(plan.meals.length, 5, `Expected 5 meals for budget ${budget}`);
       assert.ok(plan.totalCalories > 800, "Total calories should be meaningful");
@@ -72,7 +72,9 @@ test("Database migration and idempotent seeding work on local SQLite", async () 
   const db = await getDb();
   await ensureSeeded(db);
   const foodCount = await db.first("SELECT COUNT(*) as count FROM foods");
+  const shakCount = await db.first("SELECT COUNT(*) as count FROM foods WHERE category = 'leafy_greens'");
   const newsCount = await db.first("SELECT COUNT(*) as count FROM news_articles");
-  assert.ok(Number(foodCount.count) >= 30);
+  assert.ok(Number(foodCount.count) >= 70, `Expected >=70 foods, got ${foodCount.count}`);
+  assert.ok(Number(shakCount.count) >= 12, `Expected >=12 leafy greens, got ${shakCount.count}`);
   assert.ok(Number(newsCount.count) >= 8);
 });

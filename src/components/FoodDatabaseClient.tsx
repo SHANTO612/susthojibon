@@ -16,17 +16,20 @@ const FOOD_CATEGORIES = [
   { key: "leafy_greens", bn: "শাক", en: "Leafy Greens" },
   { key: "fruits", bn: "মৌসুমি ফল", en: "Fruits" },
   { key: "dairy", bn: "দই ও দুধ", en: "Dairy" },
-  { key: "nuts_seeds", bn: "বাদাম", en: "Nuts & Seeds" },
+  { key: "nuts_seeds", bn: "বাদাম ও ফাইবার", en: "Nuts, Seeds & Fiber" },
+  { key: "oils_condiments", bn: "স্বাস্থ্যকর তেল", en: "Healthy Oils" },
 ];
 
 export function FoodDatabaseClient({ initialFoods }: { initialFoods: FoodItem[] }) {
   const { locale, t } = useApp();
   const [query, setQuery] = useState("");
   const [category, setCategory] = useState("all");
+  const [season, setSeason] = useState("all");
   const [bpOnly, setBpOnly] = useState(false);
 
   const filtered = initialFoods.filter((f) => {
     if (category !== "all" && f.category !== category) return false;
+    if (season !== "all" && f.seasonality !== season) return false;
     if (bpOnly && f.bp_friendly !== 1) return false;
     if (query.trim()) {
       const q = query.toLowerCase();
@@ -69,32 +72,54 @@ export function FoodDatabaseClient({ initialFoods }: { initialFoods: FoodItem[] 
             />
           </div>
 
-          <label className="inline-flex cursor-pointer items-center gap-2 rounded-xl border border-emerald-200 bg-emerald-50/70 px-3.5 py-2 text-xs font-bold text-emerald-800 dark:border-emerald-900 dark:bg-emerald-950/40 dark:text-emerald-300">
-            <input
-              type="checkbox"
-              checked={bpOnly}
-              onChange={(e) => setBpOnly(e.target.checked)}
-              className="rounded accent-emerald-600"
-            />
-            <span>{locale === "bn" ? "রক্তচাপ-বান্ধব খাবার" : "BP-Friendly Only"}</span>
-          </label>
+          <div className="flex flex-wrap items-center gap-2">
+            <select
+              value={season}
+              onChange={(e) => setSeason(e.target.value)}
+              aria-label="Filter by season"
+              className="rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-xs font-semibold text-slate-700 outline-none dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200"
+            >
+              <option value="all">{locale === "bn" ? "সব মৌসুম" : "All Seasons"}</option>
+              <option value="year_round">{locale === "bn" ? "সারা বছর" : "Year-round"}</option>
+              <option value="winter">{locale === "bn" ? "শীতকালীন" : "Winter"}</option>
+              <option value="summer">{locale === "bn" ? "গ্রীষ্মকালীন" : "Summer"}</option>
+              <option value="monsoon">{locale === "bn" ? "বর্ষাকালীন" : "Monsoon"}</option>
+            </select>
+
+            <label className="inline-flex cursor-pointer items-center gap-2 rounded-xl border border-emerald-200 bg-emerald-50/70 px-3.5 py-2 text-xs font-bold text-emerald-800 dark:border-emerald-900 dark:bg-emerald-950/40 dark:text-emerald-300">
+              <input
+                type="checkbox"
+                checked={bpOnly}
+                onChange={(e) => setBpOnly(e.target.checked)}
+                className="rounded accent-emerald-600"
+              />
+              <span>{locale === "bn" ? "রক্তচাপ-বান্ধব খাবার" : "BP-Friendly Only"}</span>
+            </label>
+          </div>
         </div>
 
-        <div className="mt-3 flex flex-wrap gap-2">
-          {FOOD_CATEGORIES.map((c) => (
-            <button
-              key={c.key}
-              type="button"
-              onClick={() => setCategory(c.key)}
-              className={`rounded-full px-3 py-1 text-xs font-semibold transition ${
-                category === c.key
-                  ? "bg-emerald-600 text-white"
-                  : "bg-slate-100 text-slate-700 hover:bg-slate-200 dark:bg-slate-800 dark:text-slate-300"
-              }`}
-            >
-              {locale === "bn" ? c.bn : c.en}
-            </button>
-          ))}
+        <div className="mt-3 flex flex-wrap items-center justify-between gap-2">
+          <div className="flex flex-wrap gap-2">
+            {FOOD_CATEGORIES.map((c) => (
+              <button
+                key={c.key}
+                type="button"
+                onClick={() => setCategory(c.key)}
+                className={`rounded-full px-3 py-1 text-xs font-semibold transition ${
+                  category === c.key
+                    ? "bg-emerald-600 text-white"
+                    : "bg-slate-100 text-slate-700 hover:bg-slate-200 dark:bg-slate-800 dark:text-slate-300"
+                }`}
+              >
+                {locale === "bn" ? c.bn : c.en}
+              </button>
+            ))}
+          </div>
+          <span className="text-xs font-semibold text-slate-500 dark:text-slate-400">
+            {locale === "bn"
+              ? `প্রদর্শিত হচ্ছে ${filtered.length} / ${initialFoods.length}টি খাবার`
+              : `Showing ${filtered.length} of ${initialFoods.length} foods`}
+          </span>
         </div>
       </div>
 
