@@ -1,5 +1,6 @@
 import { getD1FromEnv } from "../../src/lib/db";
 import { runHealthNewsIngestion } from "../../src/lib/news-aggregator";
+import { ensureSeeded } from "../../src/lib/seed";
 
 interface WorkerEnv {
   DB: Parameters<typeof getD1FromEnv>[0] extends { DB?: infer T } ? T : never;
@@ -19,6 +20,7 @@ const worker = {
       throw new Error("D1 binding DB is not configured");
     }
 
+    await ensureSeeded(db);
     const summary = await runHealthNewsIngestion(db, "cron");
     console.log("6:00 AM Asia/Dhaka daily health news sync completed:", JSON.stringify(summary));
   },
@@ -28,11 +30,9 @@ const worker = {
     if (url.pathname === "/health") {
       return Response.json({ ok: true, schedule: "0 0 * * * UTC (06:00 AM Asia/Dhaka)" });
     }
-    if (url.pathname === "/trigger" && request.method === "POST") {
-      await worker.scheduled({}, env);
-      return Response.json({ ok: true, triggered: true });
-    }
-    return new Response("SusthoJibon Daily Health News Cron Worker", { status: 200 });
+    return new Response("SusthoJibon Daily Health News Cron Worker (0 0 * * * UTC = 6:00 AM Asia/Dhaka)", {
+      status: 200,
+    });
   },
 };
 
